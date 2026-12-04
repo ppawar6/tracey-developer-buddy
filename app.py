@@ -29,11 +29,13 @@ def setting(name, default=""):
     except FileNotFoundError:
         return os.getenv(name, default)
 
-
+if "task" not in st.session_state:
+    st.session_state.task = DEFAULT
+    
 with st.container(border=True):
     case_id = st.selectbox("Classroom case", CASES, format_func=CASES.get,
                            key="case_id", on_change=clear_result)
-    task = st.text_area("What should Tracey investigate?", value=DEFAULT,
+    task = st.text_area("What should Tracey investigate?", value=None,
                         key="task", max_chars=600, on_change=clear_result,
                         help="Use classroom requests without personal or confidential information.")
     run_column, reset_column = st.columns([3, 1])
