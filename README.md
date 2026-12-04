@@ -1,37 +1,33 @@
-# Build Your Developer Buddy — Student Starter
+# Tracey, the Python Bug Detective
 
-Open **Assignment.docx** for the complete assignment description. The same text is in **ASSIGNMENT.md**. Start here; the source examples alone are not the assignment.
+Tracey helps a beginner compare written Python requirements with real pytest evidence. The model chooses the next action, while the Streamlit app executes only the two bundled tools.
 
-## What is provided
+## Run locally
 
-- `sample_code/`: calculator, average function, and task counter.
-- `case_requirements.json`: the expected behavior for each case.
-- `tests/`: beginner-friendly supplied checks. Some cases intentionally do not meet all requirements.
-- `tools.py`: real `inspect_case` and `run_checks` functions, plus framework-neutral descriptions.
-- `report_template.md`: design and evaluation prompts.
+Use Python 3.12. Create and activate a virtual environment, then install the pinned dependencies.
 
-You build the Streamlit interface, LLM/controller integration, action loop, trace display, and public deployment. No completed agent is included.
-
-## First run
-
-```text
+```powershell
 python -m venv .venv
-# macOS/Linux: source .venv/bin/activate
-# Windows PowerShell: .venv\Scripts\Activate.ps1
+.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
-python -m pytest -q tests/test_calculator.py
+python -m streamlit run app.py
 ```
 
-Read the written requirements before judging a test failure. Some supplied tests are expected to fail; do not weaken them or change the required demo cases to hide failures.
+On macOS/Linux, activate with `source .venv/bin/activate`. The app works in saved baseline mode without credentials. For live use set the following in `.streamlit/secrets.toml` or the app server environment.
 
-You can also call the tools directly:
-
-```python
-from tools import inspect_case, run_checks
-print(inspect_case("calculator"))
-print(run_checks("calculator"))
+```toml
+GEMINI_API_KEY = "replace with your own Gemini Developer API key"
+GEMINI_MODEL = "gemini-3.1-flash-lite"
 ```
 
-For your finished app, add `streamlit` and your chosen provider SDK to `requirements.txt`, with versions you have tested. Use `python -m streamlit run app.py` locally. Configure model credentials through local/platform secret settings, never source code. Never ask the instructor for a key when opening your app.
+Check eligibility and quotas in [Google's pricing documentation](https://ai.google.dev/gemini-api/docs/pricing). Keep the key server-side, leave paid billing disabled, and never commit secrets.
 
-The required cases are `calculator` and `task_counter`. The `average` case is optional. Model access difficulties must be raised early; do not buy a subscription or claim a simulated/replayed answer is a live model response.
+## Publish and finish the evaluation
+
+1. Push this folder's contents to a GitHub repository you control. The starter cases, requirements, tests and tools are preserved.
+2. In [Streamlit Community Cloud](https://share.streamlit.io), deploy the repository with `app.py` as the entry point, select Python 3.12, and enter the values in Advanced settings → Secrets. Make the app public and searchable in Sharing settings.
+3. Open the public URL signed out. Run both cases, change the task, and test Reset. Use **Save this live run** after each successful investigation to download its JSON. Replace the matching `replay_calculator.json` or `replay_task_counter.json` with the corresponding authentic capture and push the update. Until then those files replay manual tool captures.
+4. Complete the five evaluation records in REPORT.md, including the unavailable-service scenario and restoration of live service. Ask a classmate to try the signed-out app without coaching, record the confusing step, and document the change made.
+5. Record two minutes showing the public page, case selection, **Run my buddy**, tool results, the evidence-based conclusion, and the labeled saved replay. Submit the public URL first with a one-sentence instruction, then the source, report and video.
+
+[Streamlit deployment documentation](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app) · [Secrets documentation](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/secrets-management)
