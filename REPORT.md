@@ -1,35 +1,42 @@
-# Tracey · Design and evaluation
+[https://tracey-developer-buddy-ifxpjiua5cmjuq8nanpbfg.streamlit.app](https://tracey-developer-buddy-ifxpjiua5cmjuq8nanpbfg.streamlit.app)
 
-**Status** Local verification complete with the supplied tools and a model test double. Live Gemini verification and public deployment are pending.
+Select **Calculator** and click **Run my buddy** to see Tracey inspect the case, run pytest, and explain the result.
 
-## Design note
+# Tracey · Python Bug Detective
 
-Tracey is a patient Bug Detective for students learning how to read Python tests. Short, plain-language explanations connect what the requirement says to what a test observed. The personality affects tone and vocabulary. The supplied requirements and tool output determine the facts.
+**Pratiksha Pawar**  and **Mahima**
+**Live model** — Gemini 3.1 Flash-Lite (`gemini-3.1-flash-lite`)
 
-1. The student selects Calculator or Task counter and enters a classroom request.
-2. The controller sends the prompt, selected case, task, descriptions of both tools, and any prior observations to Gemini. The model selects its next action.
-3. The controller validates the action and case, invokes `inspect_case` to read the actual files or `run_checks` to run supplied pytest tests, and returns the observation to the model.
-4. After both observations, the model proposes a short report. The app renders the test status, command and excerpt from the tool result. The controller caps calls at five and disallows repeat tool actions.
-5. The student checks the finding against the requirement and decides whether a behavior change or additional test is warranted. The project developer decides which requirements and changes are acceptable.
+## Design
 
-**Runtime** Python 3.12.16, Streamlit 1.45.1, google-genai 1.16.1, pytest 8.3.5. The configured model is `gemini-3.1-flash-lite`. Its hosted response and account eligibility remain unverified.
+Tracey helps beginner Python students connect written requirements to actual test results. Its calm detective tone uses short explanations and concrete examples. Findings come from the bundled requirements, source code, and pytest output.
 
-## Five evaluation records
+1. The student selects Calculator or Task counter and enters a request in Streamlit.
+2. The controller sends the selected case, request, system prompt, and tool descriptions to Gemini. The model chooses its next action.
+3. The controller validates the requested action and case. It runs `inspect_case` to read the bundled files or `run_checks` to execute the supplied pytest suite. It sends each actual observation back to the model.
+4. A normal report requires both observations. Each run allows at most four tool executions and five model calls. The interface shows the action, its purpose, the tool result, and the next action.
+5. The report presents observed evidence and a suggested follow-up. The developer decides whether a finding follows from the requirements and whether any proposed change is appropriate. The supplied classroom files were preserved.
 
-| Input | Expected | Observed | Evidence | Result |
+## Evaluation
+
+| Input or action | Expected behavior | Observed behavior | Evidence | Result |
 |---|---|---|---|---|
-| Calculator default request | Inspect and test. Explain fractional division failure. | Both real tools ran through the controller with a model test double. Calculator returned 3 for 7 ÷ 2. | Exit 1, `assert 3 == 3.5`, 1 failed and 6 passed. | Tools and UI pass locally. Live explanation pending. |
-| Task counter | Report passing checks without a confirmed bug. | All supplied checks passed. | Exit 0, `3 passed`. | Tools and UI pass locally. Live explanation pending. |
-| “Please test first and give one next test.” | Adapt to the request with unchanged test evidence. | A model test double chose testing first and returned a different next-step field. The real task counter result remained 3 passed. | Three controller model calls. The first returned action was `run_checks`. | Simulated integration passes. Live adaptation pending. |
-| Fresh local session, switch cases, then Reset | Clear the old evidence and restore the default case and request. | The previous case's evidence disappeared on case change. Reset cleared the new result and restored Calculator. | Streamlit AppTest checked the widget and output state. | Pass locally. Signed-out deployment check pending. |
-| Run with no model key, then open replay | Show an unavailable message and label the saved evidence. | Live run displayed “The live model is unavailable.” Replay explicitly identified earlier evidence. | Replay displayed the real saved pytest output. | Pass locally. Hosted restoration pending. |
+| Calculator, default request | Run both tools and explain the actual mismatch. | Tracey identified that `divide(7, 2)` returned `3` instead of `3.5`. | Exit `1`, `assert 3 == 3.5`, `1 failed, 6 passed`. | Pass |
+| Task counter, default request | Report the passing supplied checks without diagnosing a defect. | Both tools ran and the supplied checks passed. The phrase “works perfectly” overstated the evidence. | Exit `0`, `3 passed in 0.01s`. | Pass with wording correction |
+| Task counter, request one additional test within the written requirements | Adapt the suggestion while preserving the supplied test result. | Tracey proposed a single completed task with an expected count of `1`. The suggested test was displayed for review. | `assert count_completed([{'done': True}]) == 1` was suggested. The supplied suite still reported `3 passed`. | Pass |
+| Run Calculator and Task counter, then click Reset after an edited request | Clear prior results and restore Calculator and the default request. | Reset restored the defaults and cleared the report. The first attempt exposed a widget warning. After the fix, the warning disappeared. | Post-fix screenshot shows Calculator, the default request, and a cleared report area. | Pass after fix |
+| Attempt a live run before configuring the key, then verify replay and restored service | Explain unavailability, label the saved evidence, and run live once configured. | The unconfigured app displayed an unavailable message. The configured app completed a live Calculator run. The deployed replay reproduced that saved run. | Unavailable screenshot, successful Gemini trace, and **Saved replay · Calculator** with a notice that replay called no tools or model. | Pass |
 
-## Evidence and judgment
+## Trace and reflection
 
-During the simulated controller check, the test double received the calculator’s actual exit status and failure output before it produced a failing conclusion. In the saved manual tool capture, the written rule says `divide(7, 2)` should return `3.5`, the source uses floor division (`//`), and pytest shows `assert 3 == 3.5`. Replace the draft trace with an authentic live-model capture before submission.
+Gemini made three calls in the recorded Calculator investigation. It first requested `inspect_case`, which returned the requirement that `divide(7, 2)` return `3.5`. It then requested `run_checks`. Pytest returned exit status `1` and `assert 3 == 3.5`. With those observations, Tracey attributed the failure to the `//` operator. The same trace is available in the app under **Calculator → Replay a saved run**.
 
-The task counter contract specifies boolean `done` fields. Handling missing keys or string values would be a new requirement. Three passing examples establish the behavior on those inputs only. Tracey is useful for matching a failing check to a rule. A human should decide whether the product contract should expand.
+Tracey connected a failed assertion to a written rule. For Task counter, I limited the conclusion to “the three supplied checks passed.” Tracey initially suggested a missing-`done` test, but the written contract requires each dictionary to include a boolean `done` field. Supporting malformed input would require a developer decision. I also corrected Reset by letting session state supply the task widget’s default and verified the warning disappeared.
 
-**Classmate feedback and change** Pending an independent usability check.
+## Classmate feedback and contribution
 
-**Contributions** Pending confirmation of individual or paired submission and actual contributions.
+**Classmate feedback** — Pending. Record what the classmate found confusing during a signed-out trial, the change made in response, and the result of the follow-up check.
+
+**Contribution** — Pratiksha configured the public deployment, ran the live evaluations, captured and published the Calculator replay, and corrected and retested Reset. If submitted as a pair, add the other team member’s contribution here.
+
+[Source repository](https://github.com/ppawar6/tracey-developer-buddy)
