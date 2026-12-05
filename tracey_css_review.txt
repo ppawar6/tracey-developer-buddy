@@ -1,0 +1,289 @@
+﻿:root {
+    --tracey-navy: #0F172A;
+    --tracey-accent: #4F46E5;
+    --tracey-text: #1E293B;
+    --tracey-muted: #64748B;
+    --tracey-page: #F1F5F9;
+    --tracey-card: #FFFFFF;
+    --tracey-border: #E2E8F0;
+    --tracey-pass: #15803D;
+    --tracey-fail: #DC2626;
+    --tracey-warning: #D97706;
+}
+
+[data-testid="stAppViewContainer"], [data-testid="stHeader"] {
+    background: var(--tracey-page);
+    color: var(--tracey-text);
+}
+
+[data-testid="stMainBlockContainer"] {
+    max-width: 88rem;
+    padding: 3.75rem clamp(1rem, 4vw, 3.5rem) 3rem;
+}
+
+[data-testid="stMainBlockContainer"] :is(h1, h2, h3, h4) {
+    color: var(--tracey-text);
+    letter-spacing: -0.025em;
+}
+
+[data-testid="stHeadingWithActionElements"] h1 {
+    font-size: clamp(1.9rem, 4vw, 2.65rem);
+    padding-bottom: 0;
+}
+
+.tracey-header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.85rem 1.2rem;
+    padding: 1rem 1.25rem;
+    border-radius: 0.75rem;
+    background: var(--tracey-navy);
+    color: #FFFFFF;
+}
+
+.tracey-header strong {
+    display: block;
+    font-size: 1.25rem;
+    line-height: 1.25;
+}
+
+.tracey-header p, .tracey-header div span {
+    color: #CBD5E1;
+    font-size: 0.875rem;
+}
+
+.tracey-header p { margin: 0 0 0 auto; }
+
+.tracey-icon {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 1px solid #475569;
+    border-radius: 0.65rem;
+}
+
+.tracey-icon::before {
+    content: "";
+    width: 0.85rem;
+    height: 0.85rem;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    transform: translate(-2px, -2px);
+}
+
+.tracey-icon::after {
+    content: "";
+    position: absolute;
+    width: 0.48rem;
+    height: 2px;
+    background: currentColor;
+    transform: translate(6px, 6px) rotate(45deg);
+}
+
+.st-key-tracey_workspace [data-testid="stColumn"],
+.st-key-tracey_report [data-testid="stVerticalBlock"] { min-width: 0; }
+
+[data-testid="stVerticalBlockBorderWrapper"]:has(> :is(.st-key-tracey_setup, .st-key-tracey_report)),
+.st-key-tracey_report [data-testid="stVerticalBlockBorderWrapper"] {
+    border-color: var(--tracey-border);
+    border-radius: 0.75rem;
+    background: var(--tracey-card);
+}
+
+:is(.st-key-tracey_setup, .st-key-tracey_report) h3 { font-size: 1.2rem; }
+:is(.st-key-tracey_setup, .st-key-tracey_report) [data-testid="stCaptionContainer"] p {
+    color: var(--tracey-muted);
+    overflow-wrap: anywhere;
+}
+
+.st-key-tracey_setup hr { margin: 0.2rem 0; border-color: var(--tracey-border); }
+
+.st-key-tracey_case_cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+}
+
+.st-key-tracey_setup .st-key-tracey_case_cards [data-testid="stButton"] {
+    height: 100%;
+}
+
+.st-key-tracey_setup .st-key-tracey_case_cards button {
+    position: relative;
+    height: 100%;
+    min-height: 4.9rem;
+    padding: 0.5rem 0.6rem;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0.15rem;
+    text-align: left;
+    border: 1px solid var(--tracey-border);
+    border-radius: 0.5rem;
+    background: var(--tracey-card);
+    color: var(--tracey-text);
+}
+
+.st-key-tracey_setup .st-key-tracey_case_cards button:is(:hover, [data-testid="stBaseButton-primary"]) {
+    border-color: var(--tracey-accent);
+    color: var(--tracey-text);
+}
+
+.st-key-tracey_setup .st-key-tracey_case_cards [data-testid="stBaseButton-primary"] {
+    background: #EEF2FF;
+}
+
+.st-key-tracey_case_cards [data-testid="stIconMaterial"] {
+    display: block;
+    width: max-content;
+    margin: 0;
+    color: var(--tracey-muted);
+}
+
+.st-key-tracey_case_cards [data-testid="stBaseButton-primary"] [data-testid="stIconMaterial"] {
+    color: var(--tracey-accent);
+}
+
+.st-key-tracey_case_cards [data-testid="stBaseButton-primary"]::after {
+    content: "";
+    position: absolute;
+    top: 0.6rem;
+    right: 0.65rem;
+    width: 0.35rem;
+    height: 0.6rem;
+    border: solid var(--tracey-accent);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+.st-key-tracey_case_cards button p {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.st-key-tracey_case_cards button strong {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+.st-key-tracey_case_cards button em {
+    color: var(--tracey-muted);
+    font-size: 0.75rem;
+    font-weight: 400;
+    font-style: normal;
+}
+
+.st-key-tracey_setup [data-baseweb="textarea"],
+.st-key-tracey_report .st-key-tracey_progress details {
+    background: var(--tracey-page);
+    border-color: #CBD5E1;
+    border-radius: 0.5rem;
+}
+
+[data-testid="stTextArea"] textarea { min-height: 8rem; color: var(--tracey-text); }
+
+:is(.st-key-tracey_setup, .st-key-tracey_report) button:focus-visible,
+.st-key-tracey_setup [data-baseweb="textarea"]:focus-within {
+    outline: 2px solid var(--tracey-accent);
+    outline-offset: 2px;
+}
+
+.st-key-tracey_setup [data-testid="stBaseButton-primary"] {
+    background: var(--tracey-accent);
+    border-color: var(--tracey-accent);
+    color: #FFFFFF;
+}
+
+.st-key-tracey_setup [data-testid="stBaseButton-primary"]:hover { background: #4338CA; }
+:is(.st-key-tracey_setup, .st-key-tracey_report) [data-testid="stBaseButton-secondary"]:hover {
+    border-color: var(--tracey-accent);
+    color: var(--tracey-accent);
+}
+
+.st-key-tracey_report [role="tab"][aria-selected="true"] { color: var(--tracey-accent); }
+.st-key-tracey_report [data-baseweb="tab-highlight"] { background: var(--tracey-accent); }
+.st-key-tracey_report [role="tabpanel"] { padding-top: 1rem; }
+.st-key-tracey_report summary:focus-visible {
+    outline: 2px solid var(--tracey-accent);
+    outline-offset: -2px;
+}
+
+.tracey-empty {
+    padding: 1.25rem 0.75rem 1.6rem;
+    text-align: center;
+    border: 1px dashed #CBD5E1;
+    border-radius: 0.65rem;
+    background: var(--tracey-page);
+}
+
+.tracey-empty .tracey-status { font-size: 0.85rem; font-weight: 600; }
+.tracey-empty .tracey-icon {
+    border-color: #C7D2FE;
+    color: var(--tracey-accent);
+    background: #EEF2FF;
+}
+.tracey-empty h3 { margin-top: 0.5rem; }
+.tracey-empty p { max-width: 37ch; margin: 0 auto 0.75rem; color: var(--tracey-muted); }
+.tracey-empty p:last-child { margin-bottom: 0; }
+
+.tracey-steps,
+.st-key-tracey_metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.25rem), 1fr));
+    gap: 0.65rem;
+}
+
+.tracey-steps { margin-top: 0.75rem; }
+.tracey-steps div { border: 1px solid var(--tracey-border); padding: 0.75rem; border-radius: 0.5rem; }
+.tracey-steps span { display: block; color: var(--tracey-muted); font-size: 0.875rem; }
+
+.st-key-tracey_report [data-testid="stMetric"] { border-color: var(--tracey-border); padding: 0.65rem; }
+.st-key-tracey_report [data-testid="stMetricValue"] { font-size: 1.5rem; }
+.st-key-tracey_metric_passed [data-testid="stMetricValue"],
+[class*="st-key-tracey_status_passed"] strong { color: var(--tracey-pass); }
+.st-key-tracey_metric_failed [data-testid="stMetricValue"],
+[class*="st-key-tracey_status_failed"] strong { color: var(--tracey-fail); }
+[class*="st-key-tracey_status_warning"] strong {
+    color: #78350F;
+    border-left: 3px solid var(--tracey-warning);
+    padding-left: 0.45rem;
+}
+
+.st-key-tracey_report [data-testid="stText"] > div {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-family: inherit;
+}
+
+[class*="st-key-tracey_terminal_"] [data-testid="stCode"] pre {
+    background: var(--tracey-navy);
+    color: #E2E8F0;
+    border-radius: 0.5rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+[class*="st-key-tracey_terminal_"] [data-testid="stCode"] pre * { color: #E2E8F0 !important; }
+
+@media (max-width: 800px) {
+    .st-key-tracey_workspace > [data-testid="stHorizontalBlock"] {
+        flex-direction: column;
+    }
+    .st-key-tracey_workspace > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
+        width: 100%;
+        flex: 1 1 auto;
+    }
+}
+
+@media (max-width: 480px) {
+    .tracey-header p { flex-basis: 100%; margin: 0; }
+    .st-key-tracey_report [role="tab"] { font-size: 0.875rem; padding-inline: 0.35rem; }
+}
