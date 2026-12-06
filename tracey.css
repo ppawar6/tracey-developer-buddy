@@ -137,6 +137,12 @@
     background: #EEF2FF;
 }
 
+.st-key-tracey_setup .st-key-tracey_case_cards button:hover {
+    background: #E0E7FF;
+}
+
+.st-key-tracey_case_cards button:hover em { color: var(--tracey-text); }
+
 .st-key-tracey_case_cards [data-testid="stIconMaterial"] {
     display: block;
     width: max-content;
