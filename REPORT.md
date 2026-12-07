@@ -1,42 +1,54 @@
-[https://tracey-developer-buddy-ifxpjiua5cmjuq8nanpbfg.streamlit.app](https://tracey-developer-buddy-ifxpjiua5cmjuq8nanpbfg.streamlit.app)
+https://tracey-developer-buddy-ifxpjiua5cmjuq8nanpbfg.streamlit.app/
 
-Select **Calculator** and click **Run my buddy** to see Tracey inspect the case, run pytest, and explain the result.
+Select **Calculator** and click **Run my buddy** to see Tracey inspect the case, run pytest, and explain the failing test.
 
-# Tracey · Python Bug Detective
+# Tracey — Python Bug Detective
 
-**Pratiksha Pawar**  and **Mahima**
-**Live model** — Gemini 3.1 Flash-Lite (`gemini-3.1-flash-lite`)
+**SSW 625 · AI for Software Engineering**  
+**Pratiksha Pawar and Mahima Jain**
 
-## Design
+## Design and implementation
 
-Tracey helps beginner Python students connect written requirements to actual test results. Its calm detective tone uses short explanations and concrete examples. Findings come from the bundled requirements, source code, and pytest output.
+Tracey helps beginner Python students understand program behavior by connecting written requirements to source code and actual test results. Its detective persona uses patient, plain-language explanations grounded in the evidence.
 
-1. The student selects Calculator or Task counter and enters a request in Streamlit.
-2. The controller sends the selected case, request, system prompt, and tool descriptions to Gemini. The model chooses its next action.
-3. The controller validates the requested action and case. It runs `inspect_case` to read the bundled files or `run_checks` to execute the supplied pytest suite. It sends each actual observation back to the model.
-4. A normal report requires both observations. Each run allows at most four tool executions and five model calls. The interface shows the action, its purpose, the tool result, and the next action.
-5. The report presents observed evidence and a suggested follow-up. The developer decides whether a finding follows from the requirements and whether any proposed change is appropriate. The supplied classroom files were preserved.
+1. The student selects Calculator or Task Counter and enters a request.
+2. The app sends the request, selected case, system prompt, and tool descriptions to Gemini. The model chooses the next action using JSON.
+3. The controller validates the tool and case. It runs `inspect_case` to read the requirements, source, and tests, or `run_checks` to execute the supplied pytest tests and capture the command, exit status, and output.
+4. The controller sends each observation back to the model. A normal report requires both observations. Each run is capped at four tool executions and five model calls.
+5. The app presents the findings, activity trace, and suggested next step. The developer decides whether a finding is adequately supported and whether a proposed change is appropriate. Tracey preserves the bundled programs and tests.
+
+**Environment** — Python 3.12, Streamlit 1.45.1, pytest 8.3.5, and Gemini 3.1 Flash-Lite (`gemini-3.1-flash-lite`). Streamlit Community Cloud stores the model credential server-side. Saved replays are labeled and use previously captured evidence.
 
 ## Evaluation
 
 | Input or action | Expected behavior | Observed behavior | Evidence | Result |
 |---|---|---|---|---|
-| Calculator, default request | Run both tools and explain the actual mismatch. | Tracey identified that `divide(7, 2)` returned `3` instead of `3.5`. | Exit `1`, `assert 3 == 3.5`, `1 failed, 6 passed`. | Pass |
-| Task counter, default request | Report the passing supplied checks without diagnosing a defect. | Both tools ran and the supplied checks passed. The phrase “works perfectly” overstated the evidence. | Exit `0`, `3 passed in 0.01s`. | Pass with wording correction |
-| Task counter, request one additional test within the written requirements | Adapt the suggestion while preserving the supplied test result. | Tracey proposed a single completed task with an expected count of `1`. The suggested test was displayed for review. | `assert count_completed([{'done': True}]) == 1` was suggested. The supplied suite still reported `3 passed`. | Pass |
-| Run Calculator and Task counter, then click Reset after an edited request | Clear prior results and restore Calculator and the default request. | Reset restored the defaults and cleared the report. The first attempt exposed a widget warning. After the fix, the warning disappeared. | Post-fix screenshot shows Calculator, the default request, and a cleared report area. | Pass after fix |
-| Attempt a live run before configuring the key, then verify replay and restored service | Explain unavailability, label the saved evidence, and run live once configured. | The unconfigured app displayed an unavailable message. The configured app completed a live Calculator run. The deployed replay reproduced that saved run. | Unavailable screenshot, successful Gemini trace, and **Saved replay · Calculator** with a notice that replay called no tools or model. | Pass |
+| Calculator, default request | Explain the failing requirement using both tools. | Tracey identified floor division as the reason `divide(7, 2)` returned `3` instead of `3.5`. | Exit 1, `assert 3 == 3.5`, and `1 failed, 6 passed`. [E1 trace](evaluation/E1_Calculator.json) | Pass |
+| Task Counter, default request | Report the passing supplied checks and qualify the conclusion. | The final capture reported three passing checks. Its suggested missing-`done` test went beyond the written input contract. | Exit 0 and `3 passed`. [E2 trace](evaluation/E2_Task_Counter.json) | Pass for the supplied checks |
+| Task Counter, beginner explanation and one additional test | Adapt the response while preserving the test evidence. | Tracey suggested a list containing one completed task, with an expected count of `1`. The supplied checks still passed. | Exit 0 and `3 passed`. [E3 trace](evaluation/E3_Changed_Request.json) | Pass |
+| Switch cases, edit the request, click Reset, and open a fresh session | Clear previous evidence and restore the default case and request. | Reset cleared the report and restored the defaults. An initial widget warning disappeared after the session-state fix. A fresh session started with an empty workspace. | [E4 Reset screenshot](evaluation/E4_Reset.png) and live verification | Pass after fix |
+| Run with missing credentials, then check replay and restored service | Show a clear error, label earlier evidence, and complete a live run once configured. | The unconfigured app displayed an unavailable message. A subsequent deployed live run succeeded. The saved replay showed the captured run with a replay notice. | [E5 unavailable screenshot](evaluation/05_Service_Unavailable.png), [E1 live trace](evaluation/E1_Calculator.json), and the in-app replay | Pass |
 
-## Trace and reflection
+Evaluations E1–E3 each recorded two tool executions and three model calls.
 
-Gemini made three calls in the recorded Calculator investigation. It first requested `inspect_case`, which returned the requirement that `divide(7, 2)` return `3.5`. It then requested `run_checks`. Pytest returned exit status `1` and `assert 3 == 3.5`. With those observations, Tracey attributed the failure to the `//` operator. The same trace is available in the app under **Calculator → Replay a saved run**.
+## Observed feedback trace
 
-Tracey connected a failed assertion to a written rule. For Task counter, I limited the conclusion to “the three supplied checks passed.” Tracey initially suggested a missing-`done` test, but the written contract requires each dictionary to include a boolean `done` field. Supporting malformed input would require a developer decision. I also corrected Reset by letting session state supply the task widget’s default and verified the warning disappeared.
+In the Calculator run, `inspect_case` returned the written requirement for fractional division and the source using `//`. Gemini then requested `run_checks`. Pytest returned exit status 1 and the assertion `3 == 3.5`. With that evidence, Tracey linked the failure to floor division and suggested trying `/` in a separate copy. The original classroom files were preserved. The trace is available under **Calculator → Replay a saved run**.
 
-## Classmate feedback and contribution
+## Human judgment and limitations
 
-**Classmate feedback** — Pending. Record what the classmate found confusing during a signed-out trial, the change made in response, and the result of the follow-up check.
+An early response said Task Counter “works perfectly” after three tests passed. We refined the prompt to tie findings to observed evidence, suggest repairs in separate copies, and distinguish robustness suggestions from requirements. A later response still suggested a missing-`done` test without stating that it exceeded the contract. Each task is required to have a boolean `done` field. The changed-request run suggested a valid follow-up using one completed task.
 
-**Contribution** — Pratiksha configured the public deployment, ran the live evaluations, captured and published the Calculator replay, and corrected and retested Reset. If submitted as a pair, add the other team member’s contribution here.
+Tracey connected an actual failed assertion to a written requirement. Its conclusions are limited to the bundled cases and supplied tests, and live runs depend on model availability and quotas. We would rely on developer judgment to decide whether coverage is sufficient or a proposed behavior change should be approved.
 
-[Source repository](https://github.com/ppawar6/tracey-developer-buddy)
+## Classmate feedback and improvement
+
+A classmate reviewed the interface and suggested test scenarios. To address scrolling and make evidence easier to find, we introduced a two-column workspace, visible case-selection cards, and **Overview**, **Activity Trace**, and **Source & Tests** tabs. Regression checks covered case switching, Reset, and saved replays after the update.
+
+## Individual contributions
+
+- **Pratiksha Pawar** built the initial Streamlit app, bounded agent controller, Gemini integration, tool execution, and error handling. She configured deployment and contributed to testing, debugging, and documentation.
+- **Mahima Jain** developed the enhanced Streamlit interface, case selection, session-state updates, report presentation, and test visualization. She refined the system prompt, updated saved replays, and contributed to regression testing and documentation.
+- **Shared work** included requirements analysis, design decisions, evaluation, and final deliverables.
+
+[Source repository](https://github.com/ppawar6/tracey-developer-buddy) · [Evaluation evidence](https://github.com/ppawar6/tracey-developer-buddy/tree/main/evaluation)
